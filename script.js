@@ -33,12 +33,145 @@ function removeWelcomeMessage() {
   }
 }
 
+function appendInlineMarkdown(parent, text) {
+  const tokenPattern = /(`[^`\n]+`|\*\*[^*\n]+?\*\*|__[^_\n]+?__|\*[^*\n]+\*|_[^_\n]+_)/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenPattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+
+    const token = match[0];
+    const isCode = token.startsWith("`");
+    const isBold = token.startsWith("**") || token.startsWith("__");
+    const markerLength = isCode ? 1 : isBold ? 2 : 1;
+    const element = document.createElement(isCode ? "code" : isBold ? "strong" : "em");
+    const content = token.slice(markerLength, token.length - markerLength);
+
+    if (isCode) {
+      element.textContent = content;
+    } else {
+      appendInlineMarkdown(element, content);
+    }
+
+    parent.appendChild(element);
+    lastIndex = tokenPattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
+function renderAssistantMarkdown(container, text) {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  let paragraphLines = [];
+  let activeList = null;
+  let codeLines = null;
+  let codeElement = null;
+
+  function flushParagraph() {
+    if (paragraphLines.length === 0) {
+      return;
+    }
+
+    const paragraph = document.createElement("p");
+    paragraph.className = "assistant-paragraph";
+    paragraphLines.forEach((line, index) => {
+      if (index > 0) {
+        paragraph.appendChild(document.createElement("br"));
+      }
+      appendInlineMarkdown(paragraph, line);
+    });
+    container.appendChild(paragraph);
+    paragraphLines = [];
+  }
+
+  function closeList() {
+    activeList = null;
+  }
+
+  for (const line of lines) {
+    if (codeLines !== null) {
+      if (/^\s*```+\s*$/.test(line)) {
+        codeElement.textContent = codeLines.join("\n");
+        container.appendChild(codeElement.parentElement);
+        codeLines = null;
+        codeElement = null;
+      } else {
+        codeLines.push(line);
+      }
+      continue;
+    }
+
+    const fence = line.match(/^\s*```(?:.*)$/);
+    if (fence) {
+      flushParagraph();
+      closeList();
+      const pre = document.createElement("pre");
+      pre.className = "assistant-code-block";
+      codeElement = document.createElement("code");
+      pre.appendChild(codeElement);
+      codeLines = [];
+      continue;
+    }
+
+    const heading = line.match(/^\s{0,3}(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const headingElement = document.createElement(`h${heading[1].length}`);
+      appendInlineMarkdown(headingElement, heading[2]);
+      container.appendChild(headingElement);
+      continue;
+    }
+
+    const unorderedItem = line.match(/^\s*[-*+]\s+(.+)$/);
+    const orderedItem = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    const listMatch = unorderedItem || orderedItem;
+    if (listMatch) {
+      flushParagraph();
+      const listTag = unorderedItem ? "ul" : "ol";
+      if (!activeList || activeList.tagName.toLowerCase() !== listTag) {
+        closeList();
+        activeList = document.createElement(listTag);
+        activeList.className = "assistant-list";
+        container.appendChild(activeList);
+      }
+
+      const item = document.createElement("li");
+      appendInlineMarkdown(item, listMatch[1]);
+      activeList.appendChild(item);
+      continue;
+    }
+
+    closeList();
+    if (line.trim() === "") {
+      flushParagraph();
+    } else {
+      paragraphLines.push(line);
+    }
+  }
+
+  if (codeLines !== null) {
+    codeElement.textContent = codeLines.join("\n");
+    container.appendChild(codeElement.parentElement);
+  }
+  flushParagraph();
+}
+
 function addMessage(text, type) {
   removeWelcomeMessage();
 
   const message = document.createElement("div");
   message.className = `message ${type}`;
-  message.textContent = text;
+  if (type === "message-model") {
+    renderAssistantMarkdown(message, text);
+  } else {
+    message.textContent = text;
+  }
   chatMessages.appendChild(message);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
@@ -79,7 +212,8 @@ async function sendMessage() {
   resizeInput();
   setLoading(true);
 
-  activeRequest = new AbortController();
+  const requestController = new AbortController();
+  activeRequest = requestController;
 
   try {
     const response = await fetch(API_ENDPOINT, {
@@ -91,7 +225,7 @@ async function sendMessage() {
         message,
         history: previousHistory
       }),
-      signal: activeRequest.signal
+      signal: requestController.signal
     });
 
     let data;
@@ -129,8 +263,10 @@ async function sendMessage() {
         : error.message
     );
   } finally {
-    activeRequest = null;
-    setLoading(false);
+    if (activeRequest === requestController) {
+      activeRequest = null;
+      setLoading(false);
+    }
   }
 }
 
@@ -147,18 +283,17 @@ function clearConversation() {
   welcome.id = "welcome";
   welcome.className = "welcome";
 
-  const mark = document.createElement("div");
-  mark.className = "welcome-mark";
-  mark.setAttribute("aria-hidden", "true");
-  mark.textContent = "G";
+  const kicker = document.createElement("p");
+  kicker.className = "welcome-kicker";
+  kicker.textContent = "GEMINI CHAT";
 
   const heading = document.createElement("h2");
-  heading.textContent = "How can I help?";
+  heading.textContent = "What would you like to explore?";
 
   const description = document.createElement("p");
-  description.textContent = "Ask a question to start a conversation.";
+  description.textContent = "Ask a question, work through an idea, or just get started.";
 
-  welcome.append(mark, heading, description);
+  welcome.append(kicker, heading, description);
   chatMessages.appendChild(welcome);
 
   messageInput.value = "";

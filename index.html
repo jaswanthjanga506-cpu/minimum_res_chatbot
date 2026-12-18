@@ -3,25 +3,29 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A minimal Gemini-powered chatbot">
-    <title>Gemini Chatbot</title>
+    <meta name="description" content="A simple, thoughtful Gemini-powered chatbot">
+    <meta name="theme-color" content="#101111">
+    <title>Gemini Chat</title>
     <link rel="stylesheet" href="./style.css">
   </head>
   <body>
     <main class="chat-app" aria-label="Gemini chatbot">
       <header class="chat-header">
-        <div>
-          <p class="eyebrow">Minimal assistant</p>
-          <h1>Gemini Chat</h1>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">A helpful place to think</p>
+            <h1>Gemini Chat</h1>
+          </div>
         </div>
         <button id="clear-button" class="clear-button" type="button">Clear conversation</button>
       </header>
 
       <section id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation">
         <div id="welcome" class="welcome">
-          <div class="welcome-mark" aria-hidden="true">G</div>
-          <h2>How can I help?</h2>
-          <p>Ask a question to start a conversation.</p>
+          <p class="welcome-kicker">GEMINI CHAT</p>
+          <h2>What would you like to explore?</h2>
+          <p>Ask a question, work through an idea, or just get started.</p>
         </div>
       </section>
 
@@ -34,7 +38,7 @@
           name="message"
           rows="1"
           maxlength="4000"
-          placeholder="Type a message..."
+          placeholder="Write a message..."
           aria-describedby="status"
         ></textarea>
         <button id="send-button" class="send-button" type="submit">Send</button>

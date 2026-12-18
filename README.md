@@ -46,13 +46,13 @@ backend/
 
 `index.html` contains the chat interface and loads `style.css` and `script.js`. `script.js` sends JSON containing the current message and recent history to the Worker. It keeps history in a JavaScript array only, which resets when the browser refreshes or the Clear conversation button is pressed.
 
-Set the Cloudflare Worker URL in `script.js`:
+The public Cloudflare Worker URL is configured once in `script.js`:
 
 ```javascript
-const API_ENDPOINT = "PASTE_CLOUDFLARE_WORKER_URL_HERE";
+const API_ENDPOINT = "https://your-worker.workers.dev";
 ```
 
-Replace only the placeholder after the Worker is deployed. The `x-goog-api-key` and Gemini API key must never be added to frontend files.
+Keep this value pointed at your deployed Worker. Replace it only if the Worker URL changes. This URL is public configuration; the `x-goog-api-key` and Gemini API key must never be added to frontend files.
 
 ## Cloudflare Worker
 
@@ -64,10 +64,15 @@ Replace only the placeholder after the Worker is deployed. The `x-goog-api-key` 
 - Sends the current message exactly once.
 - Uses `gemini-3.5-flash-lite`.
 - Requests at most 768 output tokens.
+- Uses a short Gemini system instruction to encourage direct, natural answers.
+- Retries network errors, temporary service errors, and rate limits with supported retry information, for at most three total attempts with bounded exponential backoff and jitter.
+- Does not retry invalid requests, API-key/permission errors, or identified exhausted quotas.
 - Extracts plain text from Gemini's candidate content.
 - Returns only `{ "reply": "..." }` or `{ "error": "..." }`.
 
 The model ID is the `MODEL_ID` constant in the Worker. No API key should be placed in the source file.
+
+The browser renders a small Markdown subset for assistant messages using native DOM elements: headings, bold, italics, inline code, lists, and fenced code blocks. User messages and errors remain plain text. No raw HTML from the model is inserted into the page.
 
 ### Worker configuration
 
@@ -90,7 +95,7 @@ The Worker uses:
 POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
 ```
 
-The request contains Gemini `contents` entries and `generationConfig.maxOutputTokens: 768`. Authentication uses the `x-goog-api-key` request header.
+The request contains Gemini `contents`, a text-only `systemInstruction`, and `generationConfig.maxOutputTokens: 768`. Authentication uses the `x-goog-api-key` request header. The Worker retries temporary connection/service failures up to two times after the first attempt. A 429 is retried only when Gemini supplies retry timing and the response does not indicate exhausted quota.
 
 ## Frontend and backend contract
 
@@ -146,16 +151,15 @@ Before Cloudflare credentials exist, open `index.html` through a local static HT
 After creating and deploying the Worker:
 
 1. Set `GEMINI_API_KEY` and `ALLOWED_ORIGIN`.
-2. Set the Worker URL in `script.js`.
-3. Push the frontend change.
+2. Confirm `API_ENDPOINT` in `script.js` points to the deployed Worker URL.
+3. Publish the frontend changes through GitHub Pages.
 4. Open the GitHub Pages site.
-5. Send a short question.
-6. Verify that a Gemini response appears.
-7. Send a follow-up and confirm the chatbot can use recent context.
-8. Clear the conversation and verify the messages and context reset.
-9. Test an empty message and network/backend failure behavior.
+5. Send a short question and a follow-up; confirm responses and recent context.
+6. Clear the conversation and verify the messages and context reset.
+7. Test an empty message and network/backend failure behavior.
+8. For retry verification, use a non-production Worker test environment or a controlled mocked fetch; do not intentionally exhaust the production API quota.
 
-Live Gemini success requires both the deployed Worker and a valid API key with available provider quota.
+Live Gemini success and retry behavior require the deployed Worker and a valid API key with available provider quota. Changes to `backend/worker.js` require redeploying that source in Cloudflare; frontend changes require publishing the updated repository through GitHub Pages.
 
 ## Common errors
 
@@ -164,6 +168,7 @@ Live Gemini success requires both the deployed Worker and a valid API key with a
 - **Permission denied:** Confirm that the API key belongs to an enabled Google AI Studio project.
 - **Origin is not allowed:** Set `ALLOWED_ORIGIN` to exactly `https://USERNAME.github.io`, with no repository path.
 - **Quota exceeded:** Wait or review Google AI Studio quota and billing status.
+- **Rate limited:** The Worker may retry a temporary 429 response only when Gemini supplies retry timing. If the limit persists, wait before trying again.
 - **Gemini temporarily unavailable:** Retry after the service becomes available.
 - **Unexpected response:** Verify that the model and endpoint are still supported in the official Gemini API documentation.
 
