@@ -8,8 +8,8 @@
   --color-surface-alt: #222424;
   --color-accent: #f4c542;
   --color-text: #f2f0e8;
-  --color-muted: #a7a7a0;
-  --color-border: #333636;
+  --color-muted: #c1c1b9;
+  --color-border: #696e6a;
   --color-error: #ffb4a9;
 }
 
@@ -86,7 +86,7 @@ button {
 .welcome-kicker {
   margin: 0 0 4px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -95,19 +95,19 @@ button {
 .chat-header h1 {
   margin: 0;
   color: var(--color-text);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 620;
   letter-spacing: -0.025em;
 }
 
 .clear-button {
   min-height: 40px;
-  border: 1px solid var(--color-border);
+  border: 1px solid #626762;
   border-radius: 8px;
   padding: 8px 13px;
   background: transparent;
-  color: var(--color-muted);
-  font-size: 13px;
+  color: #deddd5;
+  font-size: 14px;
   cursor: pointer;
   transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
 }
@@ -178,7 +178,7 @@ textarea::-webkit-scrollbar-button {
   max-width: 430px;
   margin: 14px 0 0;
   color: var(--color-muted);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.6;
 }
 
@@ -189,21 +189,22 @@ textarea::-webkit-scrollbar-button {
   padding: 13px 17px;
   border-radius: 10px;
   overflow-wrap: anywhere;
-  line-height: 1.65;
+  font-size: 17px;
+  line-height: 1.7;
   white-space: pre-wrap;
 }
 
 .message-user {
   margin-left: auto;
-  border: 1px solid #705f2d;
-  background: #302a19;
+  border: 1px solid #a48a3e;
+  background: #37301c;
   color: #fff3c9;
 }
 
 .message-model {
   margin-right: auto;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-alt);
+  border: 1px solid #515653;
+  background: #252828;
   color: var(--color-text);
   white-space: normal;
 }
@@ -285,13 +286,13 @@ textarea::-webkit-scrollbar-button {
   max-width: 100%;
   margin: 14px 0;
   overflow-x: auto;
-  border: 1px solid #3d4140;
+  border: 1px solid #555a57;
   border-radius: 8px;
   padding: 16px;
   background: #111313;
   color: #e9e7df;
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   tab-size: 2;
   white-space: pre;
@@ -306,7 +307,7 @@ textarea::-webkit-scrollbar-button {
   min-height: 35px;
   padding: 7px 30px 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .status.loading {
@@ -323,22 +324,23 @@ textarea::-webkit-scrollbar-button {
 
 textarea {
   width: 100%;
-  min-height: 48px;
+  min-height: 54px;
   max-height: 150px;
   resize: none;
   overflow-y: auto;
-  border: 1px solid #484b48;
+  border: 1px solid #626762;
   border-radius: 9px;
   padding: 13px 15px;
   outline: none;
   background: #141616;
   color: var(--color-text);
+  font-size: 16px;
   line-height: 1.45;
   scrollbar-color: #555951 #141616;
 }
 
 textarea::placeholder {
-  color: #898b84;
+  color: #b0b1aa;
 }
 
 textarea:focus {
@@ -348,13 +350,13 @@ textarea:focus {
 
 .send-button {
   min-width: 82px;
-  min-height: 48px;
+  min-height: 54px;
   border: 1px solid var(--color-accent);
   border-radius: 8px;
   padding: 10px 17px;
   background: var(--color-accent);
   color: #19170e;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   transition: background 140ms ease, border-color 140ms ease;
@@ -417,17 +419,17 @@ textarea:focus {
   }
 
   .eyebrow {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .chat-header h1 {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .clear-button {
     min-height: 38px;
     padding: 7px 9px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .chat-messages {
@@ -437,6 +439,7 @@ textarea:focus {
   .message {
     max-width: 92%;
     padding: 12px 13px;
+    font-size: 16px;
   }
 
   .welcome {
@@ -449,7 +452,7 @@ textarea:focus {
 
   .assistant-code-block {
     padding: 12px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .status {
@@ -465,6 +468,7 @@ textarea:focus {
   .send-button {
     min-width: 70px;
     padding: 9px 12px;
+    font-size: 15px;
   }
 }
 
